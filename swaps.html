@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shift Swaps — FHBM-CRANE</title>
+<script>try{if(sessionStorage.getItem('fhbm_pin')!=='1')location.replace('index.html')}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0c0e;--mid:#8a8378;--accent:#c9a24a;--accent2:#5b8fd4;--line:#262a31;
+--mono:'Geist Mono',monospace;--sans:'Geist',sans-serif;--serif:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:#ece9e2;font-family:var(--sans);min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:26px 18px 70px}
+.back{color:var(--accent);text-decoration:none;font:12px var(--mono);letter-spacing:.08em}
+h1{font-family:var(--serif);font-weight:400;font-size:42px;margin:14px 0 4px}
+.sub{color:var(--mid);font-size:14px;margin-bottom:22px}
+h2{font-family:var(--serif);font-weight:400;font-size:24px;margin:24px 0 10px}
+.c{background:#13151a;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.c.hot{border-color:var(--accent)}
+.a{display:flex;justify-content:space-between;gap:8px;font-size:16px;font-weight:500}
+.a small{font:12px var(--mono);color:var(--mid);font-weight:400;white-space:nowrap}
+.b{color:var(--mid);font-size:13px;margin:4px 0}
+.who{font-size:14px;margin:8px 0 10px}
+.who b{color:var(--accent)}
+.btns{display:flex;gap:8px}
+button{border-radius:8px;padding:9px 14px;font:600 13px var(--sans);cursor:pointer;border:1px solid #3a3e46;background:none;color:#ddd}
+button.ok{background:var(--accent);border-color:var(--accent);color:#111}
+.tag{font:700 10px var(--mono);border-radius:4px;padding:2px 6px}
+.tag.ap{background:#2d5a3d;color:#bfe9cc}.tag.de{background:#5a2d2d;color:#f0c0c0}
+.empty{color:var(--mid);font-size:14px;padding:6px 0}
+.note{background:#1a1810;border:1px solid #3a3320;border-radius:10px;padding:12px 14px;font-size:13px;color:#cbbf95;margin-bottom:6px}
+.msg{color:#f3a0a0;font-size:13px;min-height:16px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">&larr; HOME</a>
+  <h1>Shift Swaps</h1>
+  <div class="sub">Approve or decline the swap requests from the team.</div>
+  <div class="note">Approving shows the swap on the Weekly Roster. It does not change your roster system: update it there too.</div>
+  <div class="msg" id="msg"></div>
+  <h2>To approve</h2><div id="tk"></div>
+  <h2>Waiting for a colleague</h2><div id="op"></div>
+  <h2>History</h2><div id="hi"></div>
+</div>
+<script>
+var TURL='https://api.jsonbin.io/v3/b/6a36645fda38895dfee23649',KEY='$2a$10$uXqOEodSKDCHXwyTUseWQOubVplrHFgSPQCp65ufeKqxZmDp.mAfi';
+var DAYN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var swaps=[];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmtT(m){m=((Math.round(m)%1440)+1440)%1440;var h=Math.floor(m/60),x=m%60;return h+':'+(x<10?'0':'')+x}
+function dl(ms){var d=new Date(ms);return DAYN[(d.getUTCDay()+6)%7]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]}
+function ven(v){return v==='CB'?'Crane Bar':'FHBM'}
+function card(w,btns,tag){
+  return '<div class="c'+(w.status==='taken'?' hot':'')+'"><div class="a"><span>'+esc(w.name)+' \u00B7 '+dl(w.dayMs)+'</span><small>'+fmtT(w.s)+'\u2013'+fmtT(w.e)+'</small></div>'+
+   '<div class="b">'+ven(w.venue)+' \u00B7 '+esc(w.pos)+(w.note?' \u00B7 \u201C'+esc(w.note)+'\u201D':'')+(w.to?' \u00B7 asked: '+esc(w.to):'')+'</div>'+
+   (w.takenBy?'<div class="who">'+esc(w.name)+' \u2192 <b>'+esc(w.takenBy)+'</b>'+(tag?' <span class="tag '+tag[0]+'">'+tag[1]+'</span>':'')+'</div>':'')+
+   (btns||'')+'</div>';
+}
+function render(){
+  var t=Date.now()-86400000*1,L=swaps.slice().sort(function(a,b){return a.dayMs-b.dayMs||a.s-b.s});
+  var tk=L.filter(function(w){return w.status==='taken'}),op=L.filter(function(w){return w.status==='open'});
+  var hi=L.filter(function(w){return w.status==='approved'||w.status==='declined'}).reverse().slice(0,20);
+  $('tk').innerHTML=tk.length?tk.map(function(w){return card(w,'<div class="btns"><button class="ok" data-a="approved" data-id="'+esc(w.id)+'">Approve</button><button data-a="declined" data-id="'+esc(w.id)+'">Decline</button></div>')}).join(''):'<div class="empty">Nothing to approve.</div>';
+  $('op').innerHTML=op.length?op.map(function(w){return card(w,'<div class="btns"><button data-a="delete" data-id="'+esc(w.id)+'">Remove</button></div>')}).join(''):'<div class="empty">No open requests.</div>';
+  $('hi').innerHTML=hi.length?hi.map(function(w){return card(w,'',w.status==='approved'?['ap','APPROVED']:['de','DECLINED'])}).join(''):'<div class="empty">No history yet.</div>';
+}
+document.addEventListener('click',function(e){
+  var a=e.target.getAttribute&&e.target.getAttribute('data-a'),id=e.target.getAttribute&&e.target.getAttribute('data-id');
+  if(!a||!id)return;
+  if(a==='delete'&&!confirm('Remove this request?'))return;
+  $('msg').textContent='';
+  fetch(TURL+'/latest',{headers:{'X-Master-Key':KEY}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    var rec=j.record||{},L=rec.swaps||[],found=false;
+    for(var i=0;i<L.length;i++)if(L[i].id===id){
+      found=true;
+      if(a==='delete')L.splice(i,1);else{L[i].status=a;L[i].decidedAt=Date.now()}
+      break;
+    }
+    if(!found)throw 1;
+    rec.swaps=L;
+    return fetch(TURL,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':KEY},body:JSON.stringify(rec)}).then(function(r){if(!r.ok)throw 0;swaps=L;render()});
+  }).catch(function(){$('msg').textContent='Could not save. Please try again.';load()});
+});
+function load(){
+  fetch(TURL+'/latest',{headers:{'X-Master-Key':KEY}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){swaps=(j.record&&j.record.swaps)||[];render()}).catch(function(){$('msg').textContent='Could not load the requests.'});
+}
+render();load();setInterval(load,20000);
+</script>
+</body>
+</html>
