@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evening Training — FHBM-CRANE</title>
+<script>try{if(sessionStorage.getItem('fhbm_pin')!=='1')location.replace('index.html')}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0c0e;--mid:#8a8378;--accent:#c9a24a;--accent2:#5b8fd4;--line:#262a31;
+--mono:'Geist Mono',monospace;--sans:'Geist',sans-serif;--serif:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:#ece9e2;font-family:var(--sans);min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:26px 18px 70px}
+.back{color:var(--accent);text-decoration:none;font:12px var(--mono);letter-spacing:.08em}
+h1{font-family:var(--serif);font-weight:400;font-size:42px;margin:14px 0 4px}
+.sub{color:var(--mid);font-size:14px;margin-bottom:22px}
+.box{background:#13151a;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:24px}
+label{display:block;font:11px var(--mono);color:var(--mid);letter-spacing:.06em;margin:12px 0 5px;text-transform:uppercase}
+label:first-child{margin-top:0}
+.fld,select,input[type=text]{width:100%;padding:11px 13px;border-radius:8px;border:1px solid #3a3e46;background:#0b0c0e;color:#fff;font:15px var(--sans);outline:none;text-align:left}
+.fld{cursor:pointer}
+.fld:focus,select:focus,input:focus{border-color:var(--accent)}
+.cal{display:none;margin-top:8px;background:#0b0c0e;border:1px solid #3a3e46;border-radius:10px;padding:10px}
+.cal.on{display:block}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ch button{background:none;border:1px solid var(--line);color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cg .dn{font:10px var(--mono);color:var(--mid);padding:4px 0}
+.cg button{padding:8px 0;border:0;border-radius:6px;background:none;color:#ddd;font:14px var(--sans);cursor:pointer}
+.cg button:hover{background:#262a31}
+.cg button.sel{background:var(--accent);color:#111}
+.cg button.taken{color:#666;text-decoration:line-through}
+.cg button.today{outline:1px solid var(--accent2)}
+.save{margin-top:16px;width:100%;background:var(--accent);color:#111;border:0;border-radius:8px;padding:12px;font:600 14px var(--sans);cursor:pointer}
+.msg{font-size:12px;margin-top:8px;color:#f3a0a0;min-height:16px}
+h2{font-family:var(--serif);font-weight:400;font-size:24px;margin:0 0 10px}
+.row{display:flex;gap:12px;align-items:center;background:#13151a;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.row.today{border-color:var(--accent)}
+.d{min-width:54px;text-align:center;font:11px var(--mono);color:var(--mid);text-transform:uppercase}
+.d b{display:block;font:600 20px var(--sans);color:#fff}
+.t{flex:1}.t div:first-child{font-weight:500;font-size:15px}.t div:last-child{color:var(--mid);font-size:12px;margin-top:2px}
+.tag{font:700 9px var(--mono);background:var(--accent);color:#111;border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+.x{background:none;border:0;color:#c77;font-size:17px;cursor:pointer}
+.empty{color:var(--mid);font-size:14px;padding:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">&larr; HOME</a>
+  <h1>Evening Training</h1>
+  <div class="sub">Schedule the 5-minute training at the evening briefing. One training per date.</div>
+
+  <div class="box">
+    <label>Date</label>
+    <button type="button" class="fld" id="dateBtn">Choose a date</button>
+    <div class="cal" id="cal"></div>
+    <label>Who</label>
+    <select id="who"><option>Julie</option><option>Clarissa</option><option>Mehmet</option><option>Victoria</option><option>Gregor</option><option>Jean</option><option>Staff member</option></select>
+    <label>Topic</label>
+    <input type="text" id="topic" placeholder="e.g. Wine by the glass, allergens, upselling" autocomplete="off">
+    <button class="save" id="save">Schedule training</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <h2>Upcoming</h2>
+  <div id="upc"></div>
+  <h2 style="margin-top:26px">Past</h2>
+  <div id="past"></div>
+</div>
+<script>
+var BIN_ID='6a36645fda38895dfee23649',KEY='$2a$10$uXqOEodSKDCHXwyTUseWQOubVplrHFgSPQCp65ufeKqxZmDp.mAfi';
+var URL_='https://api.jsonbin.io/v3/b/'+BIN_ID;
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var items=[],selDate='',cy,cm;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function iso(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function todayISO(){var n=new Date();return iso(n.getFullYear(),n.getMonth(),n.getDate())}
+function fmt(i){var p=i.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);return DAYS[(d.getDay()+6)%7]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()}
+function taken(d){return items.some(function(t){return t.date===d})}
+
+function drawCal(){
+  var first=new Date(cy,cm,1),start=(first.getDay()+6)%7,n=new Date(cy,cm+1,0).getDate(),h='';
+  h+='<div class="ch"><button type="button" id="cp">&lsaquo;</button><b>'+MONTHS[cm]+' '+cy+'</b><button type="button" id="cn">&rsaquo;</button></div><div class="cg">';
+  DAYS.forEach(function(d){h+='<div class="dn">'+d+'</div>'});
+  for(var i=0;i<start;i++)h+='<div></div>';
+  for(var d=1;d<=n;d++){var k=iso(cy,cm,d);h+='<button type="button" data-d="'+k+'" class="'+(k===selDate?'sel ':'')+(taken(k)?'taken ':'')+(k===todayISO()?'today':'')+'">'+d+'</button>'}
+  $('cal').innerHTML=h+'</div>';
+  $('cp').onclick=function(){cm--;if(cm<0){cm=11;cy--}drawCal()};
+  $('cn').onclick=function(){cm++;if(cm>11){cm=0;cy++}drawCal()};
+}
+$('cal').addEventListener('click',function(e){
+  var k=e.target.getAttribute&&e.target.getAttribute('data-d');
+  if(!k)return;
+  if(taken(k)){$('msg').textContent='That date already has a training. Pick another day.';return}
+  selDate=k;$('dateBtn').textContent=fmt(k);$('cal').classList.remove('on');$('msg').textContent='';
+});
+$('dateBtn').onclick=function(){var n=new Date();if(cy==null){cy=n.getFullYear();cm=n.getMonth()}drawCal();$('cal').classList.toggle('on')};
+
+function row(t,tod){
+  var p=t.date.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
+  return '<div class="row'+(tod?' today':'')+'"><div class="d">'+DAYS[(d.getDay()+6)%7]+'<b>'+d.getDate()+'</b>'+MONTHS[d.getMonth()].slice(0,3)+'</div>'+
+   '<div class="t"><div>'+esc(t.topic)+(tod?'<span class="tag">TODAY</span>':'')+'</div><div>'+esc(t.who)+'</div></div>'+
+   '<button class="x" data-id="'+esc(t.id)+'" title="Remove">&#10005;</button></div>';
+}
+function render(){
+  var td=todayISO(),L=items.slice().sort(function(a,b){return a.date.localeCompare(b.date)});
+  var up=L.filter(function(t){return t.date>=td}),pa=L.filter(function(t){return t.date<td}).reverse();
+  $('upc').innerHTML=up.length?up.map(function(t){return row(t,t.date===td)}).join(''):'<div class="empty">Nothing scheduled.</div>';
+  $('past').innerHTML=pa.length?pa.map(function(t){return row(t,false)}).join(''):'<div class="empty">No past trainings.</div>';
+}
+document.addEventListener('click',function(e){
+  var id=e.target.getAttribute&&e.target.getAttribute('data-id');
+  if(id&&e.target.className==='x'&&confirm('Remove this training?')){items=items.filter(function(t){return t.id!==id});save();render()}
+});
+
+function cache(){try{localStorage.setItem('fhbm_trainings',JSON.stringify(items))}catch(e){}}
+function load(){
+  fetch(URL_+'/latest',{headers:{'X-Master-Key':KEY}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    items=(j.record&&j.record.trainings)||[];cache();render();
+  }).catch(function(){});
+}
+function save(){
+  cache();
+  return fetch(URL_+'/latest',{headers:{'X-Master-Key':KEY}}).then(function(r){return r.json()}).then(function(j){
+    var rec=j.record||{};rec.trainings=items;
+    return fetch(URL_,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':KEY},body:JSON.stringify(rec)});
+  }).then(function(r){if(!r.ok)throw 0}).catch(function(){$('msg').textContent='Saved on this device only: could not reach the shared storage.'});
+}
+$('save').onclick=function(){
+  var t=$('topic').value.trim();$('msg').textContent='';
+  if(!selDate){$('msg').textContent='Please choose a date.';return}
+  if(!t){$('msg').textContent='Please enter a topic.';return}
+  if(taken(selDate)){$('msg').textContent='That date already has a training. Pick another day.';return}
+  items.push({id:'t'+Date.now(),date:selDate,who:$('who').value,topic:t});
+  selDate='';$('dateBtn').textContent='Choose a date';$('topic').value='';
+  save();render();
+};
+try{items=JSON.parse(localStorage.getItem('fhbm_trainings')||'[]')}catch(e){items=[]}
+render();load();setInterval(load,15000);
+</script>
+</body>
+</html>
