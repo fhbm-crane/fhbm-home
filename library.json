@@ -1,0 +1,38 @@
+[
+  {
+    "cat": "Menu · Beverages",
+    "title": "Wine by the Glass, November 2026",
+    "note": "Tasting notes and food pairings for every wine by the glass: champagne and sparkling, white, rosé and chilled red, red, and sweet wines.",
+    "file": "Wine_By_The_Glass_Nov_2026.pdf"
+  },
+  {
+    "cat": "Menu · Beverages",
+    "title": "Cocktail and Mocktail Training, Winter 2026",
+    "note": "How to describe a cocktail, the cocktail journey (aperitif, during the meal, after dinner), each cocktail and mocktail with ingredients, pairings, allergens and the service speech.",
+    "file": "Cocktail_Training_Winter_2026.pdf"
+  },
+  {
+    "cat": "Menu · Dinner",
+    "title": "Food Tasting Notes, December 2026 (Part 1 of 4)",
+    "note": "Menu from 10 December 2026: product, producer, flavour profile, pairings, allergens and service notes for each dish. Starts with Baker Blue Sourdough and the first dishes (pages 1 to 11).",
+    "file": "Food_Dec_2026_Part1.pdf"
+  },
+  {
+    "cat": "Menu · Dinner",
+    "title": "Food Tasting Notes, December 2026 (Part 2 of 4)",
+    "note": "Menu from 10 December 2026: product, producer, flavour profile, pairings, allergens and service notes for each dish. Starts with Pickled Australian Octopus and following dishes (pages 12 to 22).",
+    "file": "Food_Dec_2026_Part2.pdf"
+  },
+  {
+    "cat": "Menu · Dinner",
+    "title": "Food Tasting Notes, December 2026 (Part 3 of 4)",
+    "note": "Menu from 10 December 2026: product, producer, flavour profile, pairings, allergens and service notes for each dish. Starts with Wood roasted Pumpkin and following dishes (pages 23 to 27).",
+    "file": "Food_Dec_2026_Part3.pdf"
+  },
+  {
+    "cat": "Menu · Dinner",
+    "title": "Food Tasting Notes, December 2026 (Part 4 of 4)",
+    "note": "Menu from 10 December 2026: product, producer, flavour profile, pairings, allergens and service notes for each dish. Starts with Warm Chocolate Fondant Tart and the final dishes (pages 28 to 32).",
+    "file": "Food_Dec_2026_Part4.pdf"
+  }
+]
